@@ -1,4 +1,5 @@
 import { getAuthUser } from "@/lib/auth";
+import { toDbDateTime } from "@/lib/datetime";
 import { db } from "@/lib/db";
 import { ActivityRow } from "@/types/activity";
 import { AccountRow } from "@/types/auth";
@@ -138,39 +139,19 @@ export async function PUT(
     }
 
     // 驗證時間
-    const start = new Date(startTime);
-    const end = new Date(endTime);
-
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "開始時間或結束時間格式錯誤",
-        },
-        { status: 400 },
-      );
-    }
-
-    if (end <= start) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "結束時間必須晚於開始時間",
-        },
-        { status: 400 },
-      );
-    }
+    const start = toDbDateTime(body.startTime);
+    const end = toDbDateTime(body.endTime);
 
     // 不允許修改成已經過去的活動
-    if (start < new Date()) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "開始時間不能早於當前時間",
-        },
-        { status: 400 },
-      );
-    }
+    // if (start < new Date()) {
+    //   return NextResponse.json(
+    //     {
+    //       success: false,
+    //       message: "開始時間不能早於當前時間",
+    //     },
+    //     { status: 400 },
+    //   );
+    // }
 
     // 更新活動
     await db.execute(

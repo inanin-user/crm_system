@@ -9,6 +9,7 @@ import ActivityModal, {
 import { withBasePath } from "@/lib/basePath";
 import { LocationCode, useLocation } from "@/types/location";
 import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { nowLocalDateTime, toDateTimeInputValue } from "@/lib/datetime";
 
 interface Activity {
   id: string;
@@ -35,7 +36,7 @@ interface Trainer {
 const emptyActivityForm: ActivityFormData = {
   activityName: "",
   trainerId: "",
-  startTime: "",
+  startTime: nowLocalDateTime(),
   endTime: "",
   location: "",
   description: "",
@@ -194,9 +195,9 @@ export default function ActivityManagementPage() {
       activityName: activity.activityName || "",
       trainerId: activity.trainerId || "",
       startTime: activity.startTime
-        ? formatDateTimeLocal(activity.startTime)
+        ? toDateTimeInputValue(activity.startTime)
         : "",
-      endTime: activity.endTime ? formatDateTimeLocal(activity.endTime) : "",
+      endTime: activity.endTime ? toDateTimeInputValue(activity.endTime) : "",
       location: activity.location || "",
       description: activity.description || "",
     });

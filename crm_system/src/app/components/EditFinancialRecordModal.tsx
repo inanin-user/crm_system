@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import CustomSelect from "@/app/components/CustomSelect";
 import { useLocation, LocationCode } from "@/types/location";
 import { withBasePath } from "@/lib/basePath";
-import { nowLocalDateTime, toDateTimeInputValue } from "@/lib/datetime";
+import { joinDateTime, nowLocalDateTime, splitDateTime, toDateTimeInputValue } from "@/lib/datetime";
 interface FinancialRecord {
   id: string;
   recordType: "income" | "expense";
@@ -56,7 +56,7 @@ export default function EditFinancialRecordModal({
     location: LocationCode.WC,
     unitPrice: 0,
     quantity: 1,
-    recordDate: nowLocalDateTime("Asia/Hong_Kong"),
+    recordDate: nowLocalDateTime(),
   });
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [totalAmount, setTotalAmount] = useState(0);
@@ -347,17 +347,16 @@ export default function EditFinancialRecordModal({
               type="date"
               id="recordDate"
               name="recordDate"
-              value={toDateTimeInputValue(formData.recordDate).slice(0, 10)}
-              onChange={(e) => {
-                const date = e.target.value;
-                setFormData((prev) => {
-                  const prevValue = toDateTimeInputValue(prev.recordDate);
-                  const time =
-                    prevValue.slice(11, 16) ||
-                    nowLocalDateTime("Asia/Hong_Kong").slice(11, 16);
-                  return { ...prev, recordDate: date ? `${date}T${time}` : "" };
-                });
-              }}
+              value={splitDateTime(formData.recordDate).date}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  recordDate: joinDateTime(
+                    e.target.value,
+                    splitDateTime(prev.recordDate).time || splitDateTime(nowLocalDateTime()).time
+                  ),
+                }))
+              }
               className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent text-slate-900"
             />
           </div>
