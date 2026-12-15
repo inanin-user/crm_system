@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const qrCodeNumber = searchParams.get('number');
-
+    
     if (qrCodeNumber) {
       // 查询特定編號的QR Code
       const [rows] = await db.query<qrCodeRow[]>(

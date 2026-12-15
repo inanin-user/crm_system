@@ -156,7 +156,7 @@ export async function POST(request: NextRequest) {
         memberAccount.memberName,
         qrCodeRecord.qrCodeNumber,
         qrCodeRecord.productDescription,
-        label(qrCodeRecord.regionCode) || qrCodeRecord.regionCode,
+        qrCodeRecord.regionCode,
         price,
         currentQuota,
         newQuota,

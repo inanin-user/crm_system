@@ -4,11 +4,12 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { withBasePath } from '@/lib/basePath';
+import { LocationCode, useLocation } from '@/types/location';
 
 interface TransactionRecord {
   id: string;
   productDescription: string;
-  region: string;
+  region: LocationCode;
   quotaUsed: number;
   transactionDate: string;
   qrCodeNumber: string;
@@ -24,7 +25,8 @@ export default function TransactionRecordsPage() {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
-
+  const { label } = useLocation();
+  
   // 檢查用戶權限
   useEffect(() => {
     if (user && !['member', 'regular-member', 'premium-member'].includes(user.role)) {
@@ -46,6 +48,7 @@ export default function TransactionRecordsPage() {
       const result = await response.json();
 
       if (result.success && result.data) {
+        console.log('獲取交易記錄成功:', result.data);
         setRecords(result.data);
         setFilteredRecords(result.data);
       } else {
@@ -73,7 +76,7 @@ export default function TransactionRecordsPage() {
       const lowercaseSearch = searchTerm.toLowerCase();
       const filtered = records.filter((record) =>
         record.productDescription.toLowerCase().includes(lowercaseSearch) ||
-        record.region.toLowerCase().includes(lowercaseSearch) ||
+        label(record.region).toLowerCase().includes(lowercaseSearch) ||
         record.quotaUsed.toString().includes(lowercaseSearch) ||
         formatDate(record.transactionDate).toLowerCase().includes(lowercaseSearch) ||
         record.qrCodeNumber.toLowerCase().includes(lowercaseSearch)
@@ -224,7 +227,7 @@ export default function TransactionRecordsPage() {
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">
                       <div className="text-sm text-gray-900">
-                        {record.region}
+                        {label(record.region)}
                       </div>
                     </td>
                     <td className="px-6 py-4 whitespace-nowrap">

@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useScrollOptimization } from '@/hooks/useScrollOptimization';
 import { withBasePath } from '@/lib/basePath';
-import { LocationCode } from '@/types/location';
+import { LocationCode, useLocation } from '@/types/location';
 
 interface MemberProfile {
   username: string;
@@ -30,7 +30,8 @@ interface DescriptionItem {
 }
 
 export default function MyProfilePage() {
-  const { user } = useAuth();
+  const { label } = useLocation();
+  
   useScrollOptimization();
 
   const [profile, setProfile] = useState<MemberProfile | null>(null);
@@ -199,7 +200,7 @@ export default function MyProfilePage() {
               key={index}
               className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
             >
-              {location}
+              {label(location)}
             </span>
           ))}
         </div>

@@ -379,10 +379,6 @@ export default function QRCodeGeneratePage() {
     return null; // AuthContext 會自動重定向到登錄頁面
   }
 
-  // 權限檢查
-  if (!["admin"].includes(user.role)) {
-    return null; // AuthContext 會自動重定向到 unauthorized 頁面
-  }
 
   return (
     <>
