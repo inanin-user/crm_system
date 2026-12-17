@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { ActivityRow } from "@/types/activity";
 import { AccountRow } from "@/types/auth";
 import { v4 as uuid } from "uuid";
+import { toDbDateTime } from "@/lib/datetime";
 
 // GET - 获取所有活动
 export async function GET() {
@@ -123,10 +124,10 @@ export async function POST(request: NextRequest) {
     }
 
     // 验证时间
-    const start = new Date(startTime);
-    const end = new Date(endTime);
+    const start = toDbDateTime(startTime);
+    const end = toDbDateTime(endTime);
 
-    if (end <= start) {
+    if (endTime <= startTime) {
       return NextResponse.json(
         {
           success: false,
@@ -136,7 +137,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (start < new Date()) {
+    if (startTime < new Date()) {
       return NextResponse.json(
         {
           success: false,
