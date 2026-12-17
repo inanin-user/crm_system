@@ -37,7 +37,7 @@ export async function GET(request: NextRequest) {
 
     const { searchParams } = new URL(request.url);
     const date = searchParams.get('date');
-
+    
     if (!date) {
       return NextResponse.json(
         { error: '請提供日期參數' },
@@ -45,22 +45,20 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // 解析日期并设置当天的开始和结束时间
-    const startDate = new Date(date);
-    startDate.setHours(0, 0, 0, 0);
+    if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      return NextResponse.json(
+        { error: '請提供日期參數 (YYYY-MM-DD)' },
+        { status: 400 }
+      );
+    }
 
-    const endDate = new Date(date);
-    endDate.setHours(23, 59, 59, 999);
 
     const whereClauses: string[] = [
       "createdAt >= ?",
-      "createdAt <= ?"
+      "createdAt < DATE_ADD(?, INTERVAL 1 DAY)"
     ];
 
-    const params: (string | number)[] = [
-      startDate.toISOString().slice(0, 19).replace("T", " "),
-      endDate.toISOString().slice(0, 19).replace("T", " ")
-    ];
+    const params: (string | number)[] = [date, date];
 
     // Role-based filtering
     if (user.role === "admin") {
