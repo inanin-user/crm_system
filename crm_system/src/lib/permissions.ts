@@ -18,7 +18,7 @@ export const ROLE_LABELS: Record<Role, string> = {
 export const MODULES: { key: ModuleKey; label: string }[] = [
   { key: 'attendance',           label: '出席管理（運動班、點名記錄、按教練分類）' },
   { key: 'attendance_admin',     label: '出席管理（補簽到、活動管理）' },
-  { key: 'activity_management',  label: '我的活動' },
+  { key: 'activity_management',  label: '活動管理' },
   { key: 'member_management',    label: '會員管理' },
   { key: 'trainer_management',   label: '教練管理' },
   { key: 'financial_management', label: '財務管理' },

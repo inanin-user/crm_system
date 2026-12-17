@@ -61,10 +61,9 @@ export async function POST(req: Request) {
     res.cookies.set("auth_token", token, {
       httpOnly: true,
       secure: true,
-      sameSite: "strict",
+      sameSite: "lax",
       path: "/",
-      maxAge: undefined,   // ensure no persistence
-      expires: undefined
+      maxAge: 60 * 60 * 24 * 7,   // ensure no persistence
     });
 
     return res;

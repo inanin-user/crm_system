@@ -152,8 +152,8 @@ export async function POST(request: NextRequest) {
     await db.execute(
       `INSERT INTO activities
      (id, activityName, trainerId, trainerName, startTime, endTime,
-      location, description, participants, isActive)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      duration, location, description, participants, isActive)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         activityName.trim(),
@@ -161,6 +161,7 @@ export async function POST(request: NextRequest) {
         trainerName || trainer.username,
         start,
         end,
+        Math.floor((endTime - startTime) / (1000 * 60 * 60)),
         location.trim(),
         description?.trim() || "",
         JSON.stringify([]),

@@ -14,7 +14,7 @@ export default function RouteGuard({
   const pathname = usePathname(); // already excludes basePath
   const router = useRouter();
 
-  const isPublic = pathname === "/login" || pathname === "/unauthorized";
+  const isPublic = ["/login", "/unauthorized", "/scan-checkin"].includes(pathname);
   const { ready, canPath } = usePermissions();
   const allowed = isPublic || (!!user && ready && canPath(pathname));
 

@@ -181,61 +181,29 @@ export default function AddAttendancePage() {
 
   // 生成簽到二維碼
   const generateQrCode = async () => {
+    if (!formData.activityId) {
+      alert("請先選擇活動");
+      return;
+    }
     setIsGeneratingQr(true);
-
     try {
-      let qrData;
-
-      if (formData.activityId && formData.activityName && formData.location) {
-        // 如果已選擇活動，生成特定活動的 QR code
-        const selectedActivity = activities.find(a => a.id === formData.activityId);
-        if (!selectedActivity) {
-          throw new Error('找不到選擇的活動');
-        }
-
-        qrData = {
-          type: 'attendance_checkin',
-          activityId: formData.activityId,
-          activityName: formData.activityName,
-          location: formData.location,
-          trainerId: selectedActivity.trainerId,
-          trainerName: selectedActivity.trainerName,
-          startTime: selectedActivity.startTime,
-          endTime: selectedActivity.endTime,
-          duration: selectedActivity.duration,
-          generatedAt: new Date().toISOString(),
-          generatedBy: user?.username || 'unknown'
-        };
-      } else {
-        // 如果未選擇活動，生成通用的 QR code 展示功能
-        qrData = {
-          type: 'attendance_checkin_demo',
-          message: '這是簽到二維碼功能展示',
-          description: '選擇活動後可生成對應的簽到二維碼',
-          generatedAt: new Date().toISOString(),
-          generatedBy: user?.username || 'unknown'
-        };
-      }
-
-      // 生成 QR code
-      const qrCodeDataUrl = await QRCode.toDataURL(JSON.stringify(qrData), {
-        width: 300,
-        margin: 2,
-        color: {
-          dark: '#000000',
-          light: '#FFFFFF'
-        }
+      const res = await fetch(withBasePath("/api/attendance/qrcode"), {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ activityId: formData.activityId }),
       });
+      const result = await res.json();
+      if (!result.success) throw new Error(result.message);
 
-      setQrCode(qrCodeDataUrl);
+      setQrCode(result.data.qrCodeDataUrl);
       setShowQrCode(true);
     } catch (error) {
-      console.error('生成二維碼失敗:', error);
-      alert('生成二維碼失敗，請重試');
+      console.error("生成二維碼失敗:", error);
+      alert("生成二維碼失敗，請重試");
     } finally {
       setIsGeneratingQr(false);
     }
-  };
+    };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

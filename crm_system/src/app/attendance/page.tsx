@@ -58,13 +58,13 @@ export default function AttendancePage() {
       const data = await response.json();
       if (response.ok && data.success) {
         const records = data.data;
-
+        
         // 獲取所有會員信息來匹配quota
         const membersResponse = await fetch(
           withBasePath("/api/accounts?role=member"),
         );
         const membersData = await membersResponse.json();
-
+        console.log(membersData);
         if (membersResponse.ok && membersData.success) {
           const members = membersData.data;
 
@@ -80,11 +80,10 @@ export default function AttendancePage() {
               }) => {
                 // 檢查姓名匹配（會員真實姓名或用戶名）
                 const nameMatch =
-                  member.memberName === record.name ||
+                  member.memberName?.trim() === record.name ||
                   member.username === record.name;
                 // 檢查電話號碼匹配
                 const phoneMatch = member.phone === record.contactInfo;
-
                 // 必須同時滿足姓名和電話號碼匹配
                 return nameMatch && phoneMatch;
               },

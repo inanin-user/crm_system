@@ -117,7 +117,6 @@ export async function GET(request: NextRequest) {
     FROM attendance a
     WHERE ${whereSQL}
   `;
-
     const [countRows] = await db.query(countSQL, params);
     const totalCount = (countRows as { totalCount: number }[])[0].totalCount;
 
@@ -126,30 +125,28 @@ export async function GET(request: NextRequest) {
     // -------------------------------
     const dataSQL = `
     SELECT 
-      a.id,
-      a.name,
-      a.contactInfo,
-      a.location,
-      a.activity,
-      a.activityId,
-      a.status,
-      a.createdAt,
-      a.updatedAt,
-      COALESCE(act1.trainerName, act2.trainerName) AS trainerName
-    FROM attendance a
-    LEFT JOIN activities act1
-      ON a.activityId = act1.id
-    LEFT JOIN activities act2
-      ON a.activity = act2.activityName
-      AND a.location = act2.location
-      AND act2.isActive = TRUE
-    WHERE ${whereSQL}
-    ORDER BY a.createdAt DESC
-    LIMIT ? OFFSET ?
+  a.id,
+  a.name,
+  a.contactInfo,
+  a.location,
+  a.activity,
+  a.activityId,
+  a.status,
+  a.createdAt,
+  a.updatedAt,
+  COALESCE(
+    (SELECT trainerName FROM activities WHERE id = a.activityId LIMIT 1),
+    (SELECT trainerName FROM activities WHERE activityName = a.activity AND location = a.location AND isActive = TRUE LIMIT 1)
+  ) AS trainerName
+FROM attendance a
+WHERE ${whereSQL}
+ORDER BY a.createdAt DESC
+LIMIT ? OFFSET ?
   `;
 
     const dataParams = [...params, limit, offset];
     const [attendances] = await db.query<AttendanceWithTrainerRow[]>(dataSQL, dataParams);
+    
 
     const attendancesWithTrainer = attendances.map((row) => ({
       id: row.id,

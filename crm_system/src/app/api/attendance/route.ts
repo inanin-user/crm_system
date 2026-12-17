@@ -175,7 +175,7 @@ export async function POST(request: NextRequest) {
         AND
         (
           a.name = ?
-          OR a.contactInfo = ?
+          AND a.contactInfo = ?
         )
       LIMIT 1
       `,
@@ -188,6 +188,7 @@ export async function POST(request: NextRequest) {
       ]
     );
 
+    
     if (duplicateRows.length > 0) {
       return NextResponse.json(
         { error: "你已簽到" },
@@ -211,11 +212,10 @@ export async function POST(request: NextRequest) {
     }
 
     // 验证會員信息是否匹配
-    const isNameMatch = member.memberName === name.trim();
+    const isNameMatch = member.memberName?.trim().toLowerCase() === name.trim().toLowerCase();
     const isContactMatch = member.phone === contactInfo.trim();
 
     if (!isNameMatch || !isContactMatch) {
-      console.error(`會員信息不匹配: name(${member.memberName}) vs ${name.trim()}, contact(${member.phone}) vs ${contactInfo.trim()}`);
       return NextResponse.json(
         { error: '姓名與聯絡方式不符合會員記錄' },
         { status: 400 }
@@ -298,7 +298,7 @@ export async function POST(request: NextRequest) {
         `,
         [activityId]
       );
-      console.log(activityRows[0].participants);
+      
       const currentParticipants: string[] = activityRows[0].participants;
       const updatedParticipants = Array.from(
         new Set([...currentParticipants, name.trim()])

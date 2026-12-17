@@ -9,6 +9,7 @@ import { pandaAvatar, getGlancePosition } from "@/lib/avatar";
 
 import { useAuth } from "@/contexts/AuthContext";
 import { withBasePath } from "@/lib/basePath";
+import { getLoginRedirect } from "@/lib/redirect";
 
 /* ------------------------------------------------------------------ */
 /* Animated Avatar                                                    */
@@ -229,7 +230,7 @@ function LoginForm() {
 
       if (data.success) {
         login(data.user);
-        router.push(redirectUrl);
+        router.push(getLoginRedirect());
       } else {
         setError(data.message || "登录失敗");
       }

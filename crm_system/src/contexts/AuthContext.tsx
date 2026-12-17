@@ -6,6 +6,7 @@ import AuthLoadingScreen from '@/app/components/AuthLoadingScreen';
 import { withBasePath } from "@/lib/basePath";
 import { DailySettlementRole } from '@/types/auth';
 import { LocationCode } from '@/types/location';
+import { getLoginRedirect } from '@/lib/redirect';
 
 interface User {
   id: string;
@@ -309,7 +310,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
       // 已登录用户访问登录页，重定向到主页
       console.log('用戶已登錄，重定向到首頁');
       setIsRedirecting(true);
-      router.replace('/');
+      router.replace(getLoginRedirect());
       return;
     } 
     

@@ -13,7 +13,7 @@ export interface TokenPayload {
 // 生成JWT token
 export function generateToken(payload: TokenPayload): string {
   return jwt.sign(payload, JWT_SECRET, {
-    expiresIn: '30m', // 30分鐘過期，與自動登出時間匹配
+    expiresIn: '7d', // 7天過期，與自動登出時間匹配
   });
 }
 
