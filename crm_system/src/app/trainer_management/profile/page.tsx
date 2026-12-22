@@ -423,7 +423,7 @@ export default function TrainerProfilePage() {
                         授權地區
                       </label>
                       <div className="text-gray-900">
-                        {selectedTrainer.locations.join(", ") || "無授權地區"}
+                        {selectedTrainer.locations.map((loc) => label(loc)).join(", ") || "無授權地區"}
                       </div>
                     </div>
 
