@@ -224,37 +224,52 @@ export async function POST(request: NextRequest) {
 
     // 扣除配额（更新套票相關字段）
     const currentUsedTickets = member.usedTickets || 0;
-    const currentInitialTickets = member.initialTickets || 0;
-    const currentAddedTickets = member.addedTickets || 0;
 
     // 增加已使用套票次數
     const newUsedTickets = currentUsedTickets + 1;
+    const previousQuota = member.quota ?? 0;
+    if (previousQuota < 1) throw new Error("配額不足");
 
     // 重新計算剩余配额
-    const newQuota = currentInitialTickets + currentAddedTickets - newUsedTickets;
+    const newQuota = previousQuota - 1;
 
     // 更新數據
     member.quota = Math.max(0, newQuota); // 確保不為負數
     member.usedTickets = newUsedTickets;
 
     await db.query(
+      "UPDATE account_management SET quota = ?, usedTickets = usedTickets + 1 WHERE id = ?",
+      [newQuota, member.id]
+    );
+
+    await db.query(
       `
-      UPDATE account_management
-      SET
-        quota = ?, 
-        renewalCount = ?, 
-        initialTickets = ?, 
-        addedTickets = ?, 
-        usedTickets = ?
-      WHERE id = ?
+      INSERT INTO transactions (
+        id,
+        memberId,
+        memberName,
+        qrCodeNumber,
+        productDescription,
+        region,
+        quotaUsed,
+        previousQuota,
+        newQuota,
+        transactionDate,
+        createdAt,
+        updatedAt
+      )
+      VALUES (?, ?, ?, ?, ?, ?, 1, ?, ?, ?, NOW(), NOW());
       `,
       [
+        uuid(),
+        member.id,
+        member.memberName,
+        `$${activityId}_${location}`,
+        activity.trim(),
+        location,
+        previousQuota,
         member.quota,
-        member.renewalCount,
-        member.initialTickets,
-        member.addedTickets,
-        member.usedTickets,
-        member.id
+        new Date()
       ]
     );
 

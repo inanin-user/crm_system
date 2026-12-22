@@ -23,7 +23,8 @@ export async function POST(request: NextRequest) {
 
     // adjust the table name
     const [rows] = await db.query<ActivityRow[]>(
-      "SELECT id, endTime FROM activities WHERE id = ? LIMIT 1",
+      `SELECT id, activityName, location, trainerId, trainerName, startTime, endTime, duration 
+      FROM activities WHERE id = ? LIMIT 1`,
       [activityId]
     );
     if (!rows[0]) {
@@ -38,11 +39,26 @@ export async function POST(request: NextRequest) {
 
     const exp = end > now ? end : now + 60 * 60; // fallback: 1 hour
 
+    const a = rows[0];
+
     const token = jwt.sign(
-    { type: "attendance_checkin", activityId, exp },
-    process.env.QR_SECRET!
+      {
+        type: "attendance_checkin",
+        activityId,
+        activityName: a.activityName,
+        location: a.location,
+        trainerId: a.trainerId,
+        trainerName: a.trainerName,
+        startTime: a.startTime,
+        endTime: a.endTime,
+        duration: a.duration,
+        price: 1,        // shown to the member, and charged from here
+        generatedBy: authUser.username,
+        exp,
+      },
+      process.env.QR_SECRET!
     );
-    const qrContent = `${process.env.APP_URL}/scan-checkin?t=${token}`;
+    const qrContent = `${process.env.APP_URL}/attendance/scan?t=${token}`;
     const qrCodeDataUrl = await QRCode.toDataURL(qrContent, { width: 300, margin: 2 });
 
     return NextResponse.json({ success: true, data: { qrContent, qrCodeDataUrl } });

@@ -57,11 +57,11 @@ export async function POST(request: NextRequest) {
     // 返回格式化的显示數據
     const displayData = {
       number: qrCodeRecord.qrCodeNumber,
-      regionName: label(qrCodeRecord.regionCode) || qrCodeRecord.regionCode,
+      regionName: label(qrCodeRecord.regionCode) ,
       productDescription: qrCodeRecord.productDescription,
       price: qrCodeRecord.price,
       formattedDisplay: {
-        line1: `地區：${label(qrCodeRecord.regionCode) || qrCodeRecord.regionCode}`,
+        line1: `地區：${label(qrCodeRecord.regionCode)}`,
         line2: `${qrCodeRecord.productDescription}：$${qrCodeRecord.price}`
       },
       createdAt: qrCodeRecord.createdAt

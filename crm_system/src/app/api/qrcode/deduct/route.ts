@@ -176,7 +176,7 @@ export async function POST(request: NextRequest) {
       data: {
         qrCode: {
           number: qrCodeRecord.qrCodeNumber,
-          regionName: label(qrCodeRecord.regionCode) || qrCodeRecord.regionCode,
+          regionName: label(qrCodeRecord.regionCode),
           productDescription: qrCodeRecord.productDescription,
           price: qrCodeRecord.price,
         },

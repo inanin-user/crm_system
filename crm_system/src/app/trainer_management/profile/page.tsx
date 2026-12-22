@@ -362,7 +362,7 @@ export default function TrainerProfilePage() {
                         }`}
                       >
                         {trainer.isActive ? "活躍" : "已禁用"} ·{" "}
-                        {trainer.locations.join(", ")}
+                        {trainer.locations.map((loc) => label(loc)).join(", ")}
                       </div>
 
                       <div

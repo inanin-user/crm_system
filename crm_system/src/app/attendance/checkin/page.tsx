@@ -502,7 +502,7 @@ export default function AddAttendancePage() {
                     <p><strong>活動:</strong> {formData.activityName}</p>
                     <p><strong>地點:</strong> {label(formData.location)}</p>
                     <p className="text-xs text-gray-500 mt-3">
-                      請讓會員使用手機掃描此二維碼進行自動簽到
+                      請讓會員掃描此二維碼進行自動簽到
                     </p>
                   </>
                 ) : (

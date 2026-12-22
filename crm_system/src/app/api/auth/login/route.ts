@@ -58,12 +58,14 @@ export async function POST(req: Request) {
       },
     });
 
+    const devTabAuth = process.env.DEV_TAB_AUTH === "true";
+
     res.cookies.set("auth_token", token, {
-      httpOnly: true,
-      secure: true,
+      httpOnly: !devTabAuth,   // readable by JS only when the flag is on
+      secure: true,            // keep it, your site is HTTPS
       sameSite: "lax",
       path: "/",
-      maxAge: 60 * 60 * 24 * 7,   // ensure no persistence
+      maxAge: 60 * 60 * 24 * 7,
     });
 
     return res;
