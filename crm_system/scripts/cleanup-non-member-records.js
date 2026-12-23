@@ -83,14 +83,14 @@ async function cleanupNonMemberRecords() {
       });
 
       // 6. 执行删除操作
-      console.log(`\n准备删除 ${nonMemberRecords.length} 条非会员记录...`);
+      console.log(`\n准备删除 ${nonMemberRecords.length} 條非会员记录...`);
 
       const nonMemberIds = nonMemberRecords.map(record => record.id);
       const deleteResult = await attendanceCollection.deleteMany({
         id: { $in: nonMemberIds }
       });
 
-      console.log(`成功删除 ${deleteResult.deletedCount} 条非会员记录`);
+      console.log(`成功删除 ${deleteResult.deletedCount} 條非会员记录`);
 
       // 7. 验证删除结果
       const remainingRecords = await attendanceCollection.countDocuments({});

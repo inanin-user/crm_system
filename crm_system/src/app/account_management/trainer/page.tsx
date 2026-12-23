@@ -6,7 +6,7 @@ import AddAccountModal from "@/app/components/AddAccountModal";
 import DeleteAccountModal from "@/app/components/DeleteAccountModal";
 import EditAccountModal from "@/app/components/EditAccountModal";
 import { withBasePath } from "@/lib/basePath";
-import { LocationCode } from "@/types/location";
+import { LocationCode, useLocation } from "@/types/location";
 import { useMobileDetection } from "@/hooks/useMobileDetection";
 
 interface Account {
@@ -42,6 +42,7 @@ export default function TrainerManagementPage() {
     null,
   );
   const [error, setError] = useState("");
+  const {label} = useLocation();
 
   // 獲取教練列表
   const fetchTrainerAccounts = async () => {
@@ -336,7 +337,7 @@ export default function TrainerManagementPage() {
                             key={location}
                             className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium bg-blue-100 text-blue-800"
                           >
-                            {location}
+                            {label(location)}
                           </span>
                         ))
                       ) : (

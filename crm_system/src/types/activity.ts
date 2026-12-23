@@ -9,6 +9,8 @@ export interface ActivityRow extends RowDataPacket {
   startTime: string;
   endTime: string;
   duration: number | null;
+  lenAct: number | null;
+  numAct: number | null;
   participants: string[]; // JSON stored as longtext — needs manual parsing, see below
   location: LocationCode;
   description: string | null;

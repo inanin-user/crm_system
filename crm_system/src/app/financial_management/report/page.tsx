@@ -251,7 +251,7 @@ export default function FinancialReport() {
                     </div>
                     <div>
                       <p className="font-medium text-gray-900">{member.memberName}</p>
-                      <p className="text-sm text-gray-500">{member.recordCount} 筆記錄</p>
+                      <p className="text-sm text-gray-500">{member.recordCount} 條記錄</p>
                     </div>
                   </div>
                   <div className="text-right">
@@ -288,7 +288,7 @@ export default function FinancialReport() {
                     </div>
                     <div>
                       <p className="font-medium text-gray-900">{item.item}</p>
-                      <p className="text-sm text-gray-500">{item.recordCount} 筆記錄</p>
+                      <p className="text-sm text-gray-500">{item.recordCount} 條記錄</p>
                     </div>
                   </div>
                   <div className="text-right">

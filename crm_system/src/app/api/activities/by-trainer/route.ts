@@ -16,7 +16,7 @@ export async function GET(request: NextRequest) {
 
     const [activityRows] = await db.query<ActivityRow[]>(
       `SELECT id, activityName, trainerId, trainerName, startTime, endTime,
-          duration, participants, location, description, isActive,
+          duration, lenAct, numAct, participants, location, description, isActive,
           createdAt, updatedAt
    FROM activities
    WHERE trainerId = ? AND isActive = 1
@@ -43,7 +43,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: activities,
-      message: `找到 ${activities.length} 条活动记录`
+      message: `找到 ${activities.length} 條活动记录`
     });
 
   } catch (error: unknown) {

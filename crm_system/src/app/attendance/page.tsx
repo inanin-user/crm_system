@@ -226,7 +226,7 @@ export default function AttendancePage() {
       exitUpdateMode();
       setShowDeleteModal(false);
 
-      alert(`成功刪除 ${selectedRecords.length} 筆記錄！`);
+      alert(`成功刪除 ${selectedRecords.length} 條記錄！`);
     } catch (error) {
       console.error("刪除失敗:", error);
       alert("刪除失敗，請稍後重試");
@@ -288,7 +288,7 @@ export default function AttendancePage() {
       exitUpdateMode();
       setShowConfirmModal(false);
 
-      alert(`成功更新 ${updatedCount} 筆記錄！`);
+      alert(`成功更新 ${updatedCount} 條記錄！`);
     } catch (error) {
       console.error("更新失敗:", error);
       alert("更新失敗，請稍後重試");
@@ -567,15 +567,15 @@ export default function AttendancePage() {
         <div className="px-6 py-4 border-b border-gray-200">
           <div className="flex justify-between items-center">
             <h2 className="text-xl font-semibold text-gray-800">
-              運動班出席記錄 ({filteredRecords.length} 筆)
+              運動班出席記錄 ({filteredRecords.length} 條)
               {isUpdateMode && updatedCount > 0 && (
                 <span className="ml-2 text-sm text-orange-600">
-                  ({updatedCount} 筆待更新)
+                  ({updatedCount} 條待更新)
                 </span>
               )}
               {isUpdateMode && selectedRecords.length > 0 && (
                 <span className="ml-2 text-sm text-red-600">
-                  ({selectedRecords.length} 筆已選擇)
+                  ({selectedRecords.length} 條已選擇)
                 </span>
               )}
             </h2>
@@ -768,7 +768,7 @@ export default function AttendancePage() {
                 <span className="font-semibold text-orange-600">
                   {updatedCount}
                 </span>{" "}
-                筆記錄， 此操作不可撤銷。是否確認執行？
+                條記錄， 此操作不可撤銷。是否確認執行？
               </p>
             </div>
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">
@@ -811,7 +811,7 @@ export default function AttendancePage() {
                 <span className="font-semibold text-red-600">
                   {selectedRecords.length}
                 </span>{" "}
-                筆記錄， 此操作不可撤銷。是否確認執行？
+                條記錄， 此操作不可撤銷。是否確認執行？
               </p>
             </div>
             <div className="px-6 py-4 border-t border-gray-200 flex justify-end gap-3">

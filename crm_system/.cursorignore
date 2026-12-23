@@ -1,15 +1,28 @@
-# Ignore everything by default
-*
+# Ignore everything at root first
+/*
 
-# Allow specific folders
+# Allow parent chain
+!src/
 !src/app/
-!src/lib/
-!src/types/
-!src/sql/
-!src/models/
-!src/contexts/
-!public/animations/
+!src/app/api/
+!src/app/attendance/
 
-# Allow specific files
-!next.config.mjs
-!package.json
+# 1. activity_management (two more fields)
+!src/app/attendance/activity_management/
+!src/app/attendance/activity_management/**
+
+# 2. checkin (quota, start date)
+!src/app/attendance/checkin/
+!src/app/attendance/checkin/**
+
+# 3. components
+!src/app/components/
+!src/app/components/**
+
+# 4. api/activities
+!src/app/api/activities/
+!src/app/api/activities/**
+
+# 5. types (table: quota, times, duration per time)
+!src/types/
+!src/types/**

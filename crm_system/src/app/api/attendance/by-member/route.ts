@@ -11,11 +11,11 @@ export async function GET(request: NextRequest) {
     if (!name || !contact) {
       return NextResponse.json({
         success: false,
-        message: '请提供会员姓名和联系方式'
+        message: '请提供會員名和联系方式'
       }, { status: 400 });
     }
 
-    const whereClauses : string = "name = ?, contactInfo = ?"
+    const whereClauses : string = "name = ? AND contactInfo = ?"
     const sql : string = `
       SELECT * 
       FROM attendance
@@ -23,17 +23,15 @@ export async function GET(request: NextRequest) {
       ORDER BY createdAt DESC
     `;
 
-    // 根据姓名和联系方式查找出席记录
-    const attendanceRecords = await db.query<AttendanceRow[]>(sql);
+    const attendanceRecords = await db.query<AttendanceRow[]>(sql, [name.trim(), contact]);
 
     return NextResponse.json({
       success: true,
       data: attendanceRecords,
-      message: `找到 ${attendanceRecords.length} 条出席记录`
+      message: `找到 ${attendanceRecords.length} 條出席紀錄`
     });
 
   } catch (error: unknown) {
-    console.error('获取会员出席记录失败:', error);
     return NextResponse.json({
       success: false,
       message: '获取出席记录失败',

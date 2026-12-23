@@ -244,7 +244,7 @@ export default function CheckPage() {
                   {formatDisplayDate(selectedDate)} 的出席記錄
                 </h2>
                 <p className="text-sm text-gray-600">
-                  共 {records.length} 筆記錄
+                  共 {records.length} 條記錄
                 </p>
               </div>
 

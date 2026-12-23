@@ -11,7 +11,7 @@ export async function GET() {
   try {
     const [activities] = await db.query<ActivityRow[]>(
       `SELECT id, activityName, trainerId, trainerName, startTime, endTime,
-              duration, participants, location, description, isActive,
+              duration, lenAct, numAct, participants, location, description, isActive,
               createdAt, updatedAt
       FROM activities
       WHERE isActive = 1
@@ -91,6 +91,8 @@ export async function POST(request: NextRequest) {
       endTime,
       location,
       description,
+      lenAct,
+      numAct,
     } = body;
 
     // 验证必需字段
@@ -99,6 +101,29 @@ export async function POST(request: NextRequest) {
         {
           success: false,
           message: "要求字段：活動名稱、負責教練、開始時間、結束時間、地點",
+        },
+        { status: 400 },
+      );
+    }
+
+    const parsedNumAct = Number(numAct);
+    const parsedLenAct = Number(lenAct);
+
+    if (!Number.isFinite(parsedNumAct) || parsedNumAct < 1 || !Number.isInteger(parsedNumAct)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "要求字段：有效的重複次數",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!Number.isFinite(parsedLenAct) || parsedLenAct <= 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "要求字段：有效的單次時長",
         },
         { status: 400 },
       );
@@ -152,8 +177,8 @@ export async function POST(request: NextRequest) {
     await db.execute(
       `INSERT INTO activities
      (id, activityName, trainerId, trainerName, startTime, endTime,
-      duration, location, description, participants, isActive)
-   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      duration, lenAct, numAct, location, description, participants, isActive)
+   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         id,
         activityName.trim(),
@@ -162,6 +187,8 @@ export async function POST(request: NextRequest) {
         start,
         end,
         Math.floor((endTime - startTime) / (1000 * 60 * 60)),
+        parsedLenAct,
+        parsedNumAct,
         location.trim(),
         description?.trim() || "",
         JSON.stringify([]),

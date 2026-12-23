@@ -207,7 +207,7 @@ export default function FinancialOverview() {
       {/* 記錄計數 */}
       <div className="mb-6">
         <p className="text-gray-600">
-          找到 {totalRecords} 筆記錄
+          找到 {totalRecords} 條記錄
         </p>
       </div>
 
@@ -266,7 +266,7 @@ export default function FinancialOverview() {
       <div className="bg-white rounded-lg shadow-md border border-gray-200">
         <div className="px-6 py-4 border-b border-gray-200">
           <h2 className="text-lg font-semibold text-gray-800">
-            財務記錄 ({totalRecords}筆)
+            財務記錄 ({totalRecords}條)
           </h2>
         </div>
         

@@ -95,6 +95,8 @@ export async function PUT(
       endTime,
       location,
       description,
+      lenAct,
+      numAct,
     } = body;
 
     // 驗證必需字段
@@ -103,6 +105,29 @@ export async function PUT(
         {
           success: false,
           message: "要求字段：活動名稱、負責教練、開始時間、結束時間、地點",
+        },
+        { status: 400 },
+      );
+    }
+
+    const parsedNumAct = Number(numAct);
+    const parsedLenAct = Number(lenAct);
+
+    if (!Number.isFinite(parsedNumAct) || parsedNumAct < 1 || !Number.isInteger(parsedNumAct)) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "要求字段：有效的重複次數",
+        },
+        { status: 400 },
+      );
+    }
+
+    if (!Number.isFinite(parsedLenAct) || parsedLenAct <= 0) {
+      return NextResponse.json(
+        {
+          success: false,
+          message: "要求字段：有效的單次時長",
         },
         { status: 400 },
       );
@@ -162,6 +187,8 @@ export async function PUT(
          trainerName = ?,
          startTime = ?,
          endTime = ?,
+         lenAct = ?,
+         numAct = ?,
          location = ?,
          description = ?
        WHERE id = ?`,
@@ -171,6 +198,8 @@ export async function PUT(
         trainerName?.trim() || trainer.username,
         start,
         end,
+        parsedLenAct,
+        parsedNumAct,
         location.trim(),
         description?.trim() || "",
         id,

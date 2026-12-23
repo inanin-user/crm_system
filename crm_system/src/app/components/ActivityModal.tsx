@@ -8,6 +8,8 @@ export interface ActivityFormData {
   trainerId: string;
   startTime: string;
   endTime: string;
+  numAct: string;
+  lenAct: string;
   location: string;
   description: string;
 }
@@ -228,6 +230,57 @@ export default function ActivityModal({
                 min={formData.startTime}
                 onChange={onChange}
                 className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900"
+                required
+              />
+            </div>
+
+          </div>
+
+          {/* Repeat count / session length */}
+          <div className="grid grid-cols-2 gap-4">
+
+            {/* Repeat times */}
+            <div>
+              <label
+                htmlFor={`${mode}NumAct`}
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                重複次數 <span className="text-red-500">*</span>
+              </label>
+
+              <input
+                type="number"
+                id={`${mode}NumAct`}
+                name="numAct"
+                value={formData.numAct}
+                onChange={onChange}
+                min={1}
+                step={1}
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900"
+                placeholder="輸入重複次數"
+                required
+              />
+            </div>
+
+            {/* Length of one session */}
+            <div>
+              <label
+                htmlFor={`${mode}LenAct`}
+                className="block text-sm font-medium text-gray-700 mb-1"
+              >
+                單次時長（小時） <span className="text-red-500">*</span>
+              </label>
+
+              <input
+                type="number"
+                id={`${mode}LenAct`}
+                name="lenAct"
+                value={formData.lenAct}
+                onChange={onChange}
+                min={0}
+                step="0.5"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500 text-slate-900"
+                placeholder="輸入單次時長"
                 required
               />
             </div>

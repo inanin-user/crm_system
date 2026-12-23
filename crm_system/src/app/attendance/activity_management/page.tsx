@@ -19,6 +19,8 @@ interface Activity {
   startTime: string;
   endTime: string;
   duration: number;
+  numAct: number;
+  lenAct: number;
   participants: string[];
   location: LocationCode;
   description?: string;
@@ -38,6 +40,8 @@ const emptyActivityForm: ActivityFormData = {
   trainerId: "",
   startTime: nowLocalDateTime(),
   endTime: "",
+  numAct: "1",
+  lenAct: "",
   location: "",
   description: "",
 };
@@ -198,6 +202,14 @@ export default function ActivityManagementPage() {
         ? toDateTimeInputValue(activity.startTime)
         : "",
       endTime: activity.endTime ? toDateTimeInputValue(activity.endTime) : "",
+      numAct:
+        activity.numAct !== undefined && activity.numAct !== null
+          ? String(activity.numAct)
+          : "1",
+      lenAct:
+        activity.lenAct !== undefined && activity.lenAct !== null
+          ? String(activity.lenAct)
+          : "",
       location: activity.location || "",
       description: activity.description || "",
     });
@@ -251,6 +263,19 @@ export default function ActivityManagementPage() {
 
     if (endTime <= startTime) {
       setActivityFormError("開始時間應早於結束時間");
+      return false;
+    }
+
+    const numAct = Number(activityFormData.numAct);
+    const lenAct = Number(activityFormData.lenAct);
+
+    if (!Number.isFinite(numAct) || numAct < 1 || !Number.isInteger(numAct)) {
+      setActivityFormError("請輸入有效的重複次數");
+      return false;
+    }
+
+    if (!Number.isFinite(lenAct) || lenAct <= 0) {
+      setActivityFormError("請輸入有效的單次時長");
       return false;
     }
 
@@ -649,6 +674,26 @@ export default function ActivityManagementPage() {
                       </label>
                       <div className="text-gray-900">
                         {formatDateTime(selectedActivity.endTime)}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        重複次數
+                      </label>
+                      <div className="text-gray-900">
+                        {selectedActivity.numAct ?? "—"}
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-medium text-gray-700 mb-1">
+                        單次時長
+                      </label>
+                      <div className="text-gray-900">
+                        {selectedActivity.lenAct != null
+                          ? `${selectedActivity.lenAct}h`
+                          : "—"}
                       </div>
                     </div>
 

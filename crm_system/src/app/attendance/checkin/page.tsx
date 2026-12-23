@@ -46,6 +46,8 @@ export default function AddAttendancePage() {
     location: '',
     activityId: '',
     activityName: '',
+    startTime: '',
+    price: '',
     other: ''
   });
   const [memberValidation, setMemberValidation] = useState<{
@@ -163,7 +165,9 @@ export default function AddAttendancePage() {
         ...prev,
         activityId: value,
         activityName: selectedActivity?.activityName || '',
-        location: selectedActivity?.location || ''
+        location: selectedActivity?.location || '',
+        startTime: selectedActivity?.startTime || '',
+        price: '1',
       }));
     } else {
       setFormData(prev => ({
@@ -499,8 +503,23 @@ export default function AddAttendancePage() {
               <div className="text-sm text-gray-600 space-y-1">
                 {formData.activityName && formData.location ? (
                   <>
-                    <p><strong>活動:</strong> {formData.activityName}</p>
-                    <p><strong>地點:</strong> {label(formData.location)}</p>
+                    <div className="mx-auto grid w-fit grid-cols-[auto_auto] gap-x-2 gap-y-1 text-left">
+                      <p><strong>活動:</strong> {formData.activityName}</p>
+                      <p>
+                        <strong>開始時間:</strong>{' '}
+                        {formData.startTime
+                          ? new Date(formData.startTime).toLocaleString('zh-CN', {
+                              year: 'numeric',
+                              month: '2-digit',
+                              day: '2-digit',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })
+                          : '—'}
+                      </p>
+                      <p><strong>地點:</strong> {label(formData.location)}</p>
+                      <p><strong>消費:</strong> {formData.price}</p>
+                    </div>
                     <p className="text-xs text-gray-500 mt-3">
                       請讓會員掃描此二維碼進行自動簽到
                     </p>

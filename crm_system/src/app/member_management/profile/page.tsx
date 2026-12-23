@@ -5,6 +5,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useScrollOptimization } from "@/hooks/useScrollOptimization";
 import { withBasePath } from "@/lib/basePath";
 import { useMobileDetection } from "@/hooks/useMobileDetection";
+import { useLocation } from "@/types/location";
 
 interface Member {
   id: string;
@@ -45,7 +46,7 @@ export default function MemberProfilePage() {
   const [isUpdatingQuota, setIsUpdatingQuota] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
-
+  const { label } = useLocation();
   // 獲取會員列表
   const fetchMembers = async () => {
     try {
@@ -54,11 +55,17 @@ export default function MemberProfilePage() {
       const result = await response.json();
 
       if (result.success) {
-        setMembers(result.data);
+        const sortedMembers = [...result.data].sort((a, b) => {
+          const aInactive = !a.isActive || a.quota === 0 ? 1 : 0;
+          const bInactive = !b.isActive || b.quota === 0 ? 1 : 0;
+          return aInactive - bInactive;
+        });
+
+        setMembers(sortedMembers);
         // 如果有會員且没有选中的會員，默认选中第一个
-        if (result.data.length > 0 && !selectedMember) {
-          setSelectedMember(result.data[0]);
-          fetchMemberAttendance(result.data[0]);
+        if (sortedMembers.length > 0 && !selectedMember) {
+          setSelectedMember(sortedMembers[0]);
+          fetchMemberAttendance(sortedMembers[0]);
         }
       } else {
         setError("獲取會員列表失敗");
@@ -75,13 +82,12 @@ export default function MemberProfilePage() {
     try {
       setIsLoadingRecords(true);
       // 通过姓名和联系方式查找出席記錄
-      const response = await fetch(
+      const response = await fetch(withBasePath(
         `/api/attendance/by-member?name=${encodeURIComponent(member.memberName)}&contact=${encodeURIComponent(member.phone)}`,
-      );
+      ));
       const result = await response.json();
-
       if (result.success) {
-        setAttendanceRecords(result.data);
+        setAttendanceRecords(result.data[0]);
       } else {
         setAttendanceRecords([]);
       }
@@ -149,26 +155,21 @@ export default function MemberProfilePage() {
 
     try {
       setIsUpdatingQuota(true);
-      console.log("開始更新配額...", {
-        memberId: selectedMember.id,
-        memberName: selectedMember.memberName,
-        quotaValue,
-      });
 
-      const response = await fetch(withBasePath(`/api/accounts/${selectedMember.id}/quota`), {
-        method: "PUT",
-        headers: {
-          "Content-Type": "application/json",
+      const response = await fetch(
+        withBasePath(`/api/accounts/${selectedMember.id}/quota`),
+        {
+          method: "PUT",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ quota: quotaValue }),
         },
-        body: JSON.stringify({ quota: quotaValue }),
-      });
+      );
 
-      console.log("響應狀態:", response.status);
       const result = await response.json();
-      console.log("響應結果:", result);
 
       if (result.success && result.data) {
-        // 使用API返回的實際更新後的數據
         const updatedMember = {
           ...selectedMember,
           quota: result.data.quota, // 使用API返回的實際quota值
@@ -206,13 +207,13 @@ export default function MemberProfilePage() {
 
   // 格式化日期
   const formatDate = (dateString: string) => {
-    if (!dateString) return "无記錄";
+    if (!dateString) return "无紀錄";
     return new Date(dateString).toLocaleString("zh-CN");
   };
 
   // 格式化日期（仅日期）
   const formatDateOnly = (dateString: string) => {
-    if (!dateString) return "无記錄";
+    if (!dateString) return "无紀錄";
     return new Date(dateString).toLocaleDateString("zh-CN");
   };
 
@@ -234,7 +235,7 @@ export default function MemberProfilePage() {
       <div className="mb-8">
         <h1 className="text-3xl font-bold text-gray-900">續卡管理</h1>
         <p className="mt-2 text-gray-600">
-          查看和管理會員續卡、配額以及出席記錄
+          查看和管理會員續卡、配額以及出席紀錄
         </p>
       </div>
 
@@ -333,7 +334,9 @@ export default function MemberProfilePage() {
                         <div className="text-sm">
                           配額: {member.quota} · 續卡:{" "}
                           {member.renewalCount || 0}次 ·{" "}
-                          {member.isActive ? "活躍" : "已禁用"}
+                          {member.isActive && member.quota > 0
+                            ? "活躍"
+                            : "已禁用"}
                         </div>
 
                         <div className="text-xs">{member.phone}</div>
@@ -363,12 +366,14 @@ export default function MemberProfilePage() {
                     </h2>
                     <span
                       className={`shrink-0 px-3 py-1 rounded-full text-sm font-medium ${
-                        selectedMember.isActive
+                        selectedMember.isActive && selectedMember.quota > 0
                           ? "bg-green-100 text-green-800"
                           : "bg-red-100 text-red-800"
                       }`}
                     >
-                      {selectedMember.isActive ? "活躍" : "已禁用"}
+                      {selectedMember.isActive && selectedMember.quota > 0
+                        ? "活躍"
+                        : "已禁用"}
                     </span>
                   </div>
 
@@ -494,11 +499,11 @@ export default function MemberProfilePage() {
                                     : "bg-yellow-100 text-yellow-800"
                                 }`}
                               >
-                                {record.status}
+                                {record.status || ""}
                               </span>
                             </div>
                             <div className="text-sm text-gray-600 space-y-1">
-                              <div>地點: {record.location}</div>
+                              <div>地點: {label(record.location)}</div>
                               <div className="break-words">
                                 聯絡方式: {record.contactInfo}
                               </div>
